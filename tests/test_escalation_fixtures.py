@@ -301,6 +301,19 @@ def test_privacy_gate_flags_a_lookalike_letter_in_a_key_and_an_id(scratch):
     assert "FAIL confusable-id fixtures/route.jsonl:61" in result.stdout
 
 
+def test_privacy_gate_takes_an_org_slash_name_id_but_not_two_slashes(scratch):
+    # An id may name a model as org/name; a second slash or a leading one is still refused.
+    good = '{"id": "qwen/qwen3-8b"}\n'
+    bad = '{"id": "a/b/c"}\n{"id": "/etc"}\n'
+    with open(scratch / "fixtures" / "route.jsonl", "a", encoding="utf-8", newline="\n") as fh:
+        fh.write(good + bad)
+    result = run_gate(scratch)
+    assert result.returncode == 1
+    assert "confusable-id fixtures/route.jsonl:61" not in result.stdout
+    assert "FAIL confusable-id fixtures/route.jsonl:62" in result.stdout
+    assert "FAIL confusable-id fixtures/route.jsonl:63" in result.stdout
+
+
 def test_privacy_gate_flags_a_file_outside_the_layout(scratch):
     (scratch / "notes.md").write_text("hello\n", encoding="utf-8")
     result = run_gate(scratch)

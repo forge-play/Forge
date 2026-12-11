@@ -104,6 +104,7 @@ KEY_PREFIXES = re.compile(
 )
 SHA_VALUE = re.compile(r'("sha256"\s*:\s*")[0-9a-f]{64}(")')
 SAFE_KEY = re.compile(r"^[A-Za-z0-9_.-]+$")
+SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9][A-Za-z0-9_.-]*)?$")
 
 
 def _mixed_base64(run: str) -> bool:
@@ -235,7 +236,7 @@ def scan_file(path: Path, rel: str, denylist: list[str]) -> set[tuple[str, str]]
                     if not item.isascii() or not SAFE_KEY.match(item):
                         out.add(("confusable-key", where))
                 elif kind == "id":
-                    if not item.isascii() or not SAFE_KEY.match(item):
+                    if not item.isascii() or not SAFE_ID.match(item):
                         out.add(("confusable-id", where))
                 else:
                     for cls in text_findings(item):
